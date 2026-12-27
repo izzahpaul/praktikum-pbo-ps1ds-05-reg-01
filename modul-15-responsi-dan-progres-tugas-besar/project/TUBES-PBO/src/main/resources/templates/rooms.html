@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Kamar')}"></head>
+<body>
+<div class="app-shell"><aside th:replace="~{fragments/layout :: sidebar('rooms')}"></aside><div class="app-main">
+    <header th:replace="~{fragments/layout :: topbar}"></header>
+    <main class="page-content">
+        <header class="page-header"><div><p class="eyebrow">INVENTARIS & KETERSEDIAAN</p><h1 class="page-header__title">Papan Kamar</h1><p class="page-header__subtitle">Pantau status kamar dan reservasi untuk 14 hari ke depan.</p></div><button class="btn btn--primary" type="button" data-open-modal="roomModal" data-room-mode="create">＋ Tambah Kamar</button></header>
+        <article class="card pricing-settings-card">
+            <div class="card__header"><div><h2 class="card__title">Pengaturan tarif</h2><p class="muted">Perubahan harga dasar diterapkan ke semua kamar tipe terkait. Harga reservasi yang sudah dibuat tetap tersimpan.</p></div></div>
+            <form id="pricingSettingsForm" class="form-row">
+                <label class="form-group"><span class="form-label">Standard (Rp/malam)</span><input class="form-control" name="standardBasePrice" type="number" min="1" step="1000" th:value="${pricingSettings.standardBasePrice}" required></label>
+                <label class="form-group"><span class="form-label">Deluxe (Rp/malam)</span><input class="form-control" name="deluxeBasePrice" type="number" min="1" step="1000" th:value="${pricingSettings.deluxeBasePrice}" required></label>
+                <label class="form-group"><span class="form-label">Suite (Rp/malam)</span><input class="form-control" name="suiteBasePrice" type="number" min="1" step="1000" th:value="${pricingSettings.suiteBasePrice}" required></label>
+                <label class="form-group"><span class="form-label">Kenaikan Sabtu/Minggu (%)</span><input class="form-control" name="weekendIncreasePercent" type="number" min="0" max="100" step="0.01" th:value="${pricingSettings.weekendIncreasePercent}" required></label>
+                <div class="form-group pricing-settings-submit"><span class="form-label">&nbsp;</span><button class="btn btn--secondary" type="submit">Simpan tarif</button></div>
+                <p class="form-error" data-settings-error aria-live="polite"></p>
+            </form>
+        </article>
+        <form class="filter-bar" method="get" th:action="@{/rooms}">
+            <label class="form-group"><span class="form-label">Tipe</span><select class="form-control" name="type"><option value="">Semua tipe</option><option th:each="type : ${roomTypes}" th:value="${type}" th:text="${type}" th:selected="${selectedType == type}">Tipe</option></select></label>
+            <label class="form-group"><span class="form-label">Status</span><select class="form-control" name="status"><option value="">Semua status</option><option th:each="status : ${statuses}" th:value="${status.name()}" th:text="${status.displayName}" th:selected="${selectedStatus == status}">Status</option></select></label>
+            <button class="btn btn--secondary" type="submit">Terapkan</button><a class="btn btn--ghost" th:href="@{/rooms}">Reset</a>
+        </form>
+        <section class="room-board" aria-label="Status kamar">
+            <article class="room-card" th:each="room : ${rooms}" th:classappend="' room-card--' + ${#strings.toLowerCase(room.status.name())}">
+                <div class="room-card__top"><strong th:text="${room.roomNumber}">101</strong><span class="badge" th:classappend="' badge--' + ${#strings.toLowerCase(room.status.name())}" th:text="${room.status.displayName}">Tersedia</span></div>
+                <p th:text="${room.roomType} + ' · ' + ${room.capacity} + ' tamu'">Standard · 2 tamu</p>
+                <p th:if="${room.roomType == 'Suite'}" th:text="${room.jumlahRuangOrNull} + ' ruang · ' + (${room.aksesLoungeOrNull} ? 'Akses lounge' : 'Tanpa akses lounge')">Suite</p>
+                <p class="price" th:text="'Rp ' + ${#numbers.formatInteger(room.basePrice, 1, 'POINT')} + ' / malam'">Rp 0</p>
+                <div class="room-card__actions">
+                    <label class="sr-only" th:for="'status-' + ${room.roomId}">Ubah status kamar <span th:text="${room.roomNumber}">101</span></label>
+                    <select class="form-control room-status-select" th:id="'status-' + ${room.roomId}" th:data-room-id="${room.roomId}" th:data-current-status="${room.status.name()}">
+                        <option th:each="status : ${statuses}" th:value="${status.name()}" th:text="${status.displayName}" th:selected="${room.status == status}">Status</option>
+                    </select>
+                    <button class="btn btn--ghost btn--sm" type="button" data-edit-room th:data-room-id="${room.roomId}" th:data-room-number="${room.roomNumber}" th:data-room-type="${room.roomType}" th:data-base-price="${room.basePrice}" th:data-capacity="${room.capacity}" th:data-rooms="${room.jumlahRuangOrNull}" th:data-lounge="${room.aksesLoungeOrNull}">Ubah</button>
+                    <button class="btn btn--danger btn--sm" type="button" data-delete-room th:data-room-id="${room.roomId}" th:data-room-number="${room.roomNumber}">Hapus</button>
+                </div>
+            </article>
+        </section>
+        <article class="card timeline-card">
+            <div class="card__header"><div><h2 class="card__title">Timeline ketersediaan</h2><p class="muted">Setiap kolom mewakili satu malam. Klik tanggal kosong untuk memulai reservasi.</p></div></div>
+            <div class="timeline-scroll"><table class="timeline-table"><thead><tr><th scope="col">Kamar</th><th scope="col" th:each="day : ${timelineDays}" th:classappend="${day.dayOfWeek.value >= 6} ? ' is-weekend' : ''"><span th:text="${#temporals.format(day, 'EEE')}">Sen</span><strong th:text="${#temporals.format(day, 'dd')}">01</strong></th></tr></thead><tbody>
+                <tr th:each="room : ${rooms}"><th scope="row"><span th:text="${room.roomNumber}">101</span><small th:text="${room.roomType}">Standard</small></th>
+                    <td th:each="day : ${timelineDays}" th:classappend="${day.equals(today)} ? ' is-today' : (${day.dayOfWeek.value >= 6} ? ' is-weekend' : '')">
+                        <a th:each="booking : ${activeBookings}" th:if="${booking.room.roomId == room.roomId and !day.isBefore(booking.checkIn) and day.isBefore(booking.checkOut)}" th:href="@{/bookings/{code}(code=${booking.bookingCode})}" class="timeline-booking" th:classappend="' timeline-booking--' + ${#strings.toLowerCase(booking.status.name())}" th:title="${booking.customer.name} + ' · ' + ${booking.bookingCode}" th:text="${#temporals.format(booking.checkIn, 'dd').equals(#temporals.format(day, 'dd'))} ? ${booking.customer.name} : ''"></a>
+                        <a class="timeline-empty" th:if="${#lists.isEmpty(activeBookings.?[room.roomId == #vars.room.roomId and !#vars.day.isBefore(checkIn) and #vars.day.isBefore(checkOut)]) and room.status.name() != 'MAINTENANCE'}" th:href="@{/bookings/new(roomId=${room.roomId},checkIn=${day})}" th:aria-label="'Buat reservasi kamar ' + ${room.roomNumber} + ' pada ' + ${day}"></a>
+                    </td>
+                </tr>
+            </tbody></table></div>
+            <div class="timeline-legend"><span><i class="legend-dot legend-dot--confirmed"></i> Terkonfirmasi</span><span><i class="legend-dot legend-dot--checked"></i> Sedang menginap</span><span><i class="legend-dot legend-dot--today"></i> Hari ini</span></div>
+        </article>
+    </main>
+</div></div>
+<section class="modal-backdrop" id="roomModal" role="dialog" aria-modal="true" aria-labelledby="roomModalTitle"><form class="modal stack-form modal--wide" id="roomForm"><header class="modal__header"><h2 id="roomModalTitle">Tambah kamar</h2><button class="btn btn--ghost btn--sm" type="button" data-close-modal="roomModal" aria-label="Tutup">✕</button></header>
+    <input type="hidden" name="roomId"><label class="form-group"><span class="form-label">Tipe kamar</span><select class="form-control" name="roomType" required><option value="">Pilih tipe</option><option th:each="type : ${roomTypes}" th:value="${type}" th:text="${type}">Standard</option></select></label>
+    <label class="form-group"><span class="form-label">Nomor kamar</span><input class="form-control" name="roomNumber" required></label><div class="form-row">
+    <label class="form-group"><span class="form-label">Harga dasar per malam (Rp)</span><input class="form-control" name="basePrice" type="number" min="0" step="1000" required></label><label class="form-group"><span class="form-label">Kapasitas tamu</span><input class="form-control" name="capacity" type="number" min="1" required></label></div>
+    <div class="form-row suite-fields"><label class="form-group"><span class="form-label">Jumlah ruang (Suite)</span><input class="form-control" name="jumlahRuang" type="number" min="1"></label><label class="form-group checkbox-field"><input name="aksesLounge" type="checkbox"><span>Akses lounge (Suite)</span></label></div>
+    <p class="form-error" data-form-error aria-live="polite"></p><footer class="modal__footer"><button type="button" class="btn btn--ghost" data-close-modal="roomModal">Batal</button><button type="submit" class="btn btn--primary">Simpan kamar</button></footer>
+</form></section>
+<div th:replace="~{fragments/layout :: toastHost}"></div><th:block th:replace="~{fragments/layout :: scripts}"></th:block><script th:src="@{/js/rooms.js}" defer></script>
+</body></html>

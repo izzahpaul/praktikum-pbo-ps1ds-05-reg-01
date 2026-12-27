@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reservasi Baru')}"></head>
+<body>
+<div class="app-shell"><aside th:replace="~{fragments/layout :: sidebar('bookings')}"></aside><div class="app-main">
+    <header th:replace="~{fragments/layout :: topbar}"></header>
+    <main class="page-content wizard-page">
+        <nav class="breadcrumbs"><a th:href="@{/bookings}">Reservasi</a><span aria-hidden="true">/</span><span>Reservasi baru</span></nav>
+        <header class="page-header"><div><p class="eyebrow">WALK-IN / RESERVASI TELEPON</p><h1 class="page-header__title">Reservasi Baru</h1><p class="page-header__subtitle">Lengkapi lima langkah berikut untuk membuat reservasi.</p></div></header>
+        <ol class="wizard-stepper" aria-label="Langkah reservasi">
+            <li class="is-active" data-step-label="1"><span>1</span><b>Tanggal</b></li><li data-step-label="2"><span>2</span><b>Kamar</b></li><li data-step-label="3"><span>3</span><b>Tamu</b></li><li data-step-label="4"><span>4</span><b>Ringkasan</b></li><li data-step-label="5"><span>5</span><b>Konfirmasi</b></li>
+        </ol>
+        <div class="wizard-layout">
+            <section class="card wizard-panel" id="bookingWizard" th:data-room-id="${preselectedRoomId}" th:data-check-in="${defaultCheckIn}">
+                <section class="wizard-step is-visible" data-step="1">
+                    <h2 class="card__title">Tentukan masa inap</h2><p class="muted">Check-in tidak dapat menggunakan tanggal yang sudah lewat.</p>
+                    <div class="form-row"><label class="form-group"><span class="form-label">Check-in</span><input id="checkIn" class="form-control" type="date" th:value="${defaultCheckIn}" required></label><label class="form-group"><span class="form-label">Check-out</span><input id="checkOut" class="form-control" type="date" th:value="${defaultCheckOut}" required></label></div>
+                    <div class="form-row"><label class="form-group"><span class="form-label">Jumlah tamu</span><input id="guestCount" class="form-control" type="number" min="1" value="1" required></label><label class="form-group"><span class="form-label">Tipe kamar</span><select id="roomType" class="form-control"><option value="">Semua tipe</option><option th:each="type : ${roomTypes}" th:value="${type}" th:text="${type}">Suite</option></select></label></div>
+                    <p class="form-error" id="wizardError" aria-live="polite"></p><div class="wizard-actions"><a class="btn btn--ghost" th:href="@{/bookings}">Batal</a><button type="button" class="btn btn--primary" data-next>Periksa kamar</button></div>
+                </section>
+                <section class="wizard-step" data-step="2" hidden>
+                    <h2 class="card__title">Pilih kamar tersedia</h2><p class="muted" id="availabilitySummary"></p><div id="availableRooms" class="room-options" aria-live="polite"></div>
+                    <p class="form-error" aria-live="polite"></p><div class="wizard-actions"><button type="button" class="btn btn--ghost" data-prev>Kembali</button><button type="button" class="btn btn--primary" data-next disabled>Lanjut pilih tamu</button></div>
+                </section>
+                <section class="wizard-step" data-step="3" hidden>
+                    <h2 class="card__title">Pilih atau tambah tamu</h2>
+                    <label class="form-group"><span class="form-label">Cari tamu lama</span><input class="form-control" id="customerSearch" type="search" placeholder="Ketik nama, telepon, atau nomor identitas" autocomplete="off"></label>
+                    <div id="customerResults" class="customer-results" role="listbox"></div>
+                    <div class="selected-customer" id="selectedCustomer" hidden></div>
+                    <details class="inline-create"><summary>＋ Tambah tamu baru</summary><div class="form-row"><label class="form-group"><span class="form-label">Nama</span><input class="form-control" id="newGuestName"></label><label class="form-group"><span class="form-label">Nomor identitas</span><input class="form-control" id="newGuestIdentity"></label></div><div class="form-row"><label class="form-group"><span class="form-label">Telepon</span><input class="form-control" id="newGuestPhone"></label><label class="form-group"><span class="form-label">Email (opsional)</span><input class="form-control" id="newGuestEmail" type="email"></label></div><button type="button" class="btn btn--secondary btn--sm" id="createInlineGuest">Simpan & pilih tamu</button></details>
+                    <label class="form-group strategy-choice"><span class="form-label">Diskon reservasi (%)</span><input id="discountPercent" class="form-control" type="number" min="0" max="100" step="0.01" value="0" inputmode="decimal" required><small class="muted">Diskon hanya berlaku untuk reservasi ini; akhir pekan dihitung otomatis.</small></label>
+                    <p class="form-error" id="customerError" aria-live="polite"></p><div class="wizard-actions"><button type="button" class="btn btn--ghost" data-prev>Kembali</button><button type="button" class="btn btn--primary" data-next disabled>Lihat ringkasan</button></div>
+                </section>
+                <section class="wizard-step" data-step="4" hidden>
+                    <h2 class="card__title">Periksa ringkasan</h2><dl class="detail-list" id="bookingReview"></dl><p class="muted">Pastikan tanggal, tamu, dan tipe harga sudah benar.</p>
+                    <p class="form-error" aria-live="polite"></p><div class="wizard-actions"><button type="button" class="btn btn--ghost" data-prev>Kembali</button><button type="button" class="btn btn--primary" data-next>Buat reservasi</button></div>
+                </section>
+                <section class="wizard-step" data-step="5" hidden>
+                    <div class="success-mark" aria-hidden="true">✓</div><h2 class="card__title">Reservasi berhasil dibuat</h2><p class="muted">Kode reservasi Anda:</p><strong class="booking-code-result" id="createdBookingCode"></strong><p class="muted">Total tersimpan: <strong id="createdBookingTotal"></strong></p><p class="muted">Anda dapat membuka detail untuk check-in, menerima pembayaran, atau mencetak invoice.</p><div class="wizard-actions"><a class="btn btn--secondary" id="createdBookingLink">Buka detail</a><a class="btn btn--primary" th:href="@{/dashboard}">Kembali ke dashboard</a></div>
+                </section>
+            </section>
+            <aside class="card price-panel" aria-live="polite"><p class="eyebrow">RINCIAN HARGA</p><h2 id="priceRoomTitle">Pilih kamar</h2><p class="muted" id="priceDates">Rincian harga malam akan tampil di sini.</p><div id="priceBreakdown" class="price-breakdown"></div><div class="price-total"><span>Total</span><strong id="priceTotal">—</strong></div><p class="muted price-note">Harga dihitung ulang server berdasarkan tarif kamar, tanggal, dan diskon. Tagihan tersimpan pada reservasi.</p></aside>
+        </div>
+    </main>
+</div></div><div th:replace="~{fragments/layout :: toastHost}"></div><th:block th:replace="~{fragments/layout :: scripts}"></th:block><script th:src="@{/js/booking-wizard.js}" defer></script>
+</body></html>

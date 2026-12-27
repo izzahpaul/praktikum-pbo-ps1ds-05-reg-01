@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="'Invoice ' + ${invoice.invoiceNumber} + ' — Sakura Onsen'">Invoice</title>
+    <link rel="stylesheet" th:href="@{/css/tokens.css}"><link rel="stylesheet" th:href="@{/css/app.css}"><link rel="stylesheet" th:href="@{/css/pages.css}">
+</head>
+<body class="invoice-page">
+<div class="invoice-toolbar no-print"><a class="btn btn--ghost" th:href="@{/bookings/{code}(code=${booking.bookingCode})}">← Kembali ke reservasi</a><button type="button" class="btn btn--primary" onclick="window.print()">Cetak Invoice</button></div>
+<main class="invoice-sheet">
+    <header class="invoice-header"><div><p class="eyebrow">桜温泉 · SAKURA ONSEN</p><h1>Invoice</h1><p class="muted">Sakura Onsen Ryokan &amp; Hotel</p></div><div class="invoice-number"><span>Nomor invoice</span><strong th:text="${invoice.invoiceNumber}">INV-000</strong><span th:text="${#temporals.format(invoice.issuedAt, 'dd MMMM yyyy, HH:mm')}">Tanggal</span></div></header>
+    <hr>
+    <section class="invoice-parties"><div><h2>Ditagihkan kepada</h2><strong th:text="${booking.customer.name}">Nama tamu</strong><span th:text="${booking.customer.phone}">Telepon</span><span th:text="${booking.customer.identityNumber}">Identitas</span></div><div><h2>Detail reservasi</h2><span th:text="'Kode: ' + ${booking.bookingCode}">Kode</span><span th:text="'Kamar ' + ${booking.room.roomNumber} + ' · ' + ${booking.room.roomType}">Kamar</span><span th:text="${#temporals.format(booking.checkIn, 'dd MMM yyyy')} + ' – ' + ${#temporals.format(booking.checkOut, 'dd MMM yyyy')} + ' (' + ${booking.dateRange.nights()} + ' malam)'">Tanggal</span><span th:text="'Petugas: ' + ${booking.createdBy.fullName}">Petugas</span></div></section>
+    <table class="invoice-table"><thead><tr><th scope="col">Tanggal menginap</th><th scope="col">Perhitungan</th><th scope="col" class="text-right">Tarif per malam</th></tr></thead><tbody><tr th:each="night : ${booking.nightlyBreakdown}"><td th:text="${#temporals.format(night.date, 'EEEE, dd MMMM yyyy')}">Tanggal</td><td th:text="${night.note}">Tarif</td><td class="text-right" th:text="'Rp ' + ${#numbers.formatInteger(night.finalPrice, 1, 'POINT')}">Rp 0</td></tr></tbody></table>
+    <section class="invoice-totals"><div><span>Total reservasi</span><strong th:text="'Rp ' + ${#numbers.formatInteger(invoice.total, 1, 'POINT')}">Rp 0</strong></div><div><span>Total pembayaran diterima</span><strong th:text="'Rp ' + ${#numbers.formatInteger(booking.totalPaid, 1, 'POINT')}">Rp 0</strong></div><div class="invoice-balance"><span>Sisa tagihan</span><strong th:text="'Rp ' + ${#numbers.formatInteger(booking.remainingBalance, 1, 'POINT')}">Rp 0</strong></div></section>
+    <section class="invoice-payments" th:if="${!booking.payments.isEmpty()}"><h2>Riwayat pembayaran</h2><div class="night-row" th:each="payment : ${booking.payments}"><span th:text="${#temporals.format(payment.paidAt, 'dd MMM yyyy HH:mm')} + ' · ' + ${payment.method.displayName}">Pembayaran</span><strong th:text="'Rp ' + ${#numbers.formatInteger(payment.amount, 1, 'POINT')}">Rp 0</strong></div></section>
+    <footer class="invoice-footer"><p>Terima kasih telah memilih Sakura Onsen.</p><div class="signature"><span>Petugas resepsionis</span><strong th:text="${booking.createdBy.fullName}">Petugas</strong></div></footer>
+</main>
+</body></html>

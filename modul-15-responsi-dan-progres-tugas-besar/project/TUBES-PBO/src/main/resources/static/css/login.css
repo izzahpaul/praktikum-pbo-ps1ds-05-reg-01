@@ -1,0 +1,56 @@
+.login-page .login-background-image {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+  pointer-events: none;
+}
+
+.login-page .login-scene::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(90deg, rgba(18, 16, 31, .58), rgba(18, 16, 31, .28) 48%, rgba(18, 16, 31, .54)),
+    linear-gradient(0deg, rgba(18, 16, 31, .5), transparent 52%, rgba(18, 16, 31, .12));
+  content: "";
+  pointer-events: none;
+}
+
+.login-page .petal-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.login-page .login-card {
+  animation: login-arrive 650ms var(--ease-soft) both;
+}
+
+@media (max-width: 767px) {
+  .login-page .login-background-image {
+    object-position: 42% center;
+  }
+}
+
+@media (max-width: 420px) {
+  .login-page .login-background-image {
+    object-position: 40% center;
+  }
+}
+
+@keyframes login-arrive {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-page .login-card { animation: none; }
+  .login-page .petal-canvas { display: none; }
+}

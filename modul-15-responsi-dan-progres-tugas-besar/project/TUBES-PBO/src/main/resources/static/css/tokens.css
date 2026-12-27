@@ -1,0 +1,88 @@
+:root {
+  --night-950: #0B0A14;
+  --night-900: #12101F;
+  --night-800: #1B1830;
+  --night-700: #2A2646;
+  --sakura-300: #F7C6D4;
+  --sakura-400: #F2A7BE;
+  --sakura-500: #E57C9C;
+  --sakura-700: #B04E70;
+  --lantern-300: #FFD59A;
+  --lantern-500: #F4A950;
+  --moon-100: #F5F1E6;
+  --moon-300: #CFC9D9;
+  --water-300: #8FC3D9;
+  --water-500: #3E6F8E;
+  --success: #7FC8A0;
+  --warning: #F4A950;
+  --danger: #E5718A;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 8px 24px rgba(11, 10, 20, .45);
+  --glow-lantern: 0 0 20px rgba(244, 169, 80, .4);
+  --ease-soft: cubic-bezier(.22, .61, .36, 1);
+
+  --font-display: "Shippori Mincho", "Noto Serif JP", serif;
+  --font-sans: "Zen Kaku Gothic New", "Noto Sans JP", system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  background: var(--night-900);
+  color: var(--moon-100);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  margin: 0;
+  color: var(--moon-100);
+}
+
+a {
+  color: var(--sakura-400);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--sakura-300);
+}
+
+:focus-visible {
+  outline: 2px solid var(--lantern-300);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.price-text {
+  color: var(--lantern-500);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+    <title>Masuk — Sakura Onsen</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/pages.css}">
+    <link rel="stylesheet" th:href="@{/css/login.css}">
+</head>
+<body class="login-page">
+<div class="login-scene" aria-hidden="true">
+    <img class="login-background-image" th:src="@{/images/login-background.jpeg}" alt="" fetchpriority="high" decoding="async">
+    <canvas class="petal-canvas"></canvas>
+</div>
+<main class="login-layout">
+    <section class="login-copy">
+        <p class="eyebrow">桜温泉 · FRONT DESK</p>
+        <h1>Tenang sejenak,<br>layani sepenuh hati.</h1>
+        <p>Selamat datang di Sakura Onsen. Masuk untuk mengelola operasional hari ini.</p>
+    </section>
+    <section class="login-card" aria-labelledby="login-title">
+        <div class="login-mark" aria-hidden="true">桜</div>
+        <h2 id="login-title">Selamat malam</h2>
+        <p class="muted">Masuk ke akun resepsionis Anda</p>
+        <div class="alert alert--error" th:if="${param.error}" role="alert">Username atau password salah.</div>
+        <div class="alert alert--success" th:if="${param.logout}" role="status">Anda telah keluar dengan aman.</div>
+        <form th:action="@{/login}" method="post" class="stack-form">
+            <div class="form-group">
+                <label class="form-label" for="username">Username</label>
+                <input class="form-control" id="username" name="username" autocomplete="username" required autofocus>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="password">Password</label>
+                <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn btn--primary btn--wide">Masuk</button>
+        </form>
+        <p class="login-footnote">Akses khusus petugas Sakura Onsen</p>
+    </section>
+</main>
+<script th:src="@{/js/login-petals.js}" defer></script>
+</body>
+</html>

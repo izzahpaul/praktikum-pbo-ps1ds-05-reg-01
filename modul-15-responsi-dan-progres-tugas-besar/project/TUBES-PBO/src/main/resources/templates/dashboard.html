@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('dashboard')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="page-content">
+            <header class="page-header">
+                <div><p class="eyebrow">OPERASIONAL HARI INI</p><h1 class="page-header__title">Dashboard</h1>
+                    <p class="page-header__subtitle" th:text="${#temporals.format(summary.date, 'EEEE, dd MMMM yyyy')}">Hari ini</p></div>
+                <a class="btn btn--primary" th:href="@{/bookings/new}">＋ Reservasi Baru</a>
+            </header>
+            <section class="stats-grid" aria-label="Ringkasan hari ini">
+                <article class="stat-card"><span class="stat-card__label">Kedatangan</span><strong class="stat-card__value" th:text="${summary.arrivalsCount}">0</strong><a th:href="@{/bookings(status='CONFIRMED',from=${summary.date},to=${summary.date})}">Lihat daftar →</a></article>
+                <article class="stat-card"><span class="stat-card__label">Keberangkatan</span><strong class="stat-card__value" th:text="${summary.departuresCount}">0</strong><a th:href="@{/bookings(status='CHECKED_IN',from=${summary.date},to=${summary.date})}">Lihat daftar →</a></article>
+                <article class="stat-card"><span class="stat-card__label">Menginap</span><strong class="stat-card__value" th:text="${summary.stayingCount}">0</strong><span class="muted">Tamu sedang di hotel</span></article>
+                <article class="stat-card"><span class="stat-card__label">Kamar tersedia</span><strong class="stat-card__value" th:text="${summary.availableRoomsCount}">0</strong><span class="muted" th:text="'dari ' + ${summary.bookableRoomsCount} + ' kamar siap jual'">0 kamar</span></article>
+                <article class="stat-card stat-card--accent"><span class="stat-card__label">Okupansi</span><strong class="stat-card__value" th:text="${#numbers.formatDecimal(summary.occupancyPercent, 1, 1)} + '%'">0%</strong><span class="muted">Kamar terisi saat ini</span></article>
+            </section>
+            <section class="dashboard-columns">
+                <article class="card">
+                    <div class="card__header"><h2 class="card__title">Kedatangan hari ini</h2><span class="badge badge--confirmed" th:text="${summary.arrivalsCount} + ' tamu'">0 tamu</span></div>
+                    <div class="table-wrap" th:if="${!summary.arrivalsToday.isEmpty()}"><table class="data-table"><thead><tr><th scope="col">Tamu</th><th scope="col">Kamar</th><th scope="col">Masa inap</th><th scope="col">Aksi</th></tr></thead><tbody>
+                        <tr th:each="booking : ${summary.arrivalsToday}"><td><a th:href="@{/bookings/{code}(code=${booking.bookingCode})}" th:text="${booking.customer.name}">Tamu</a><small th:text="${booking.customer.phone}"></small></td><td th:text="${booking.room.roomNumber}">101</td><td th:text="${#temporals.format(booking.checkIn, 'dd MMM')} + ' – ' + ${#temporals.format(booking.checkOut, 'dd MMM')}">Tanggal</td><td><a class="btn btn--secondary btn--sm" th:href="@{/bookings/{code}(code=${booking.bookingCode})}">Buka</a></td></tr>
+                    </tbody></table></div>
+                    <div class="empty-state" th:if="${summary.arrivalsToday.isEmpty()}">Belum ada kedatangan hari ini.</div>
+                </article>
+                <article class="card">
+                    <div class="card__header"><h2 class="card__title">Keberangkatan hari ini</h2><span class="badge badge--cleaning" th:text="${summary.departuresCount} + ' tamu'">0 tamu</span></div>
+                    <div class="table-wrap" th:if="${!summary.departuresToday.isEmpty()}"><table class="data-table"><thead><tr><th scope="col">Tamu</th><th scope="col">Kamar</th><th scope="col">Tagihan</th><th scope="col">Aksi</th></tr></thead><tbody>
+                        <tr th:each="booking : ${summary.departuresToday}"><td><a th:href="@{/bookings/{code}(code=${booking.bookingCode})}" th:text="${booking.customer.name}">Tamu</a><small th:text="${booking.bookingCode}"></small></td><td th:text="${booking.room.roomNumber}">101</td><td th:text="${booking.isPaidInFull()} ? 'Lunas' : 'Rp ' + ${#numbers.formatInteger(booking.remainingBalance, 1, 'POINT')}">Tagihan</td><td><a class="btn btn--secondary btn--sm" th:href="@{/bookings/{code}(code=${booking.bookingCode})}">Buka</a></td></tr>
+                    </tbody></table></div>
+                    <div class="empty-state" th:if="${summary.departuresToday.isEmpty()}">Belum ada keberangkatan hari ini.</div>
+                </article>
+            </section>
+            <article class="card">
+                <div class="card__header"><h2 class="card__title">Kondisi kamar</h2><a th:href="@{/rooms}">Lihat papan kamar →</a></div>
+                <div class="room-preview">
+                    <div class="room-chip" th:each="room : ${rooms}"><strong th:text="${room.roomNumber}">101</strong><span th:text="${room.roomType}">Standard</span><span class="badge" th:classappend="' badge--' + ${#strings.toLowerCase(room.status.name())}" th:text="${room.status.displayName}">Tersedia</span></div>
+                </div>
+            </article>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: toastHost}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
